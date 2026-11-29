@@ -890,6 +890,21 @@ body:has(.wk-bar[style*="block"]) .sespill,body:has(#wkbar:not(:empty)) .sespill
 .recap .linkbtn{align-self:center}
 .balbar{display:flex;height:10px;border-radius:5px;overflow:hidden;margin-top:6px;background:var(--surface-2)}.balbar i.s{background:var(--accent)}.balbar i.h{background:var(--read)}.balbar i.f{background:var(--good)}
 .tag.nx{background:var(--good-soft);color:var(--good)}.tag.fq{border:1px solid var(--accent);color:var(--why-you)}
+.s3mood{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px}
+.s3mood button{min-height:60px;border-radius:14px;border:1px solid #2A3858;background:#1C2844;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.s3mood b{font-family:var(--display);font-size:24px;font-weight:800;line-height:1}.s3mood small{font-size:11.5px;color:#C7CFDE}
+.s3mood button[aria-checked="true"]{background:#F07A35;border-color:#F07A35;color:#1A0C03}.s3mood button[aria-checked="true"] small{color:#1A0C03}
+.s3rows{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.s3row{display:grid;grid-template-columns:1fr 64px auto 64px 36px;gap:6px;align-items:center;background:#131C30;border:1px solid #22304D;border-radius:14px;padding:8px 8px 8px 12px}
+.s3row .ses-in{margin:0;text-align:center;padding:12px 4px;font-size:18px;font-weight:700}
+.s3d{min-width:0}.s3d b{display:block;font-size:15px}.s3d small{display:block;font-size:11.5px;color:#9AA6BF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s3x{width:36px;height:36px;border-radius:10px;border:0;background:#1C2844;font-size:18px}
+.s3chart .s3bar{fill:var(--accent)}.s3chart .s3bar.thin{opacity:.45}
+.s3chart .s3goal{stroke:var(--good);stroke-width:1.5;stroke-dasharray:4 3}
+.s3chart .s3v{fill:var(--ink);font-weight:700}
+.s3chart .s3m{fill:var(--read)}.s3chart .s3mt{fill:var(--ink);font-weight:700;font-size:10px}.s3chart .s3off{font-size:9.5px}
+.s3chart .s3col{cursor:pointer;outline:none}.s3chart .s3col:focus-visible rect{stroke:var(--accent);stroke-width:2}
+.s3today{margin-top:-4px}
 </style>
 </head>
 <body>
@@ -3572,6 +3587,7 @@ function viewToday(){
   const waiting=cw&&state.keepNext!==today()?S.rec.added.filter(id=>inNext(id)&&!p.some(x=>x.d.id===id)):[];
   const rate=!up.length&&recapIds().length&&!(S.rec.recap&&S.rec.recap.d===today());
   return `${startCard()}${switchCard()}<section class="weekrow" aria-label="This week"><span class="label">This week</span><div class="week">${w.html}</div><span class="muted small"><b class="num" style="font-size:16px;color:var(--ink)">${w.cnt}</b> of 3</span></section>
+  <button class="planrow s3today" data-s3open="1"><span><span class="label">At Shoot360?</span><b>Log a session</b></span><span class="v">Mood + makes ›</span></button>
   <section><div class="sechead"><h2>Today's workout</h2>
    ${cw?"":p.body==="game"?`<span class="lenfixed">${p.mins} min · set by Game tonight</span>`:`<div class="seg" role="group" aria-label="Workout length">${[20,30,45].map(m=>`<button data-mins="${m}" aria-pressed="${m===mins}">${m} min</button>`).join("")}</div>`}</div>
    ${shelf(p)}
@@ -3665,7 +3681,7 @@ function viewProgress(){
    ${fell?`<p class="muted small" style="margin:0">No 3-point spot drills in the last 30 days, so this shows all time.</p>`:""}<div class="card">${courtSVG({data:tot})}<div class="legend" style="margin-top:8px;justify-content:center"><span><i style="background:var(--bad)"></i>Under 28%</span><span><i style="background:var(--warn)"></i>28–35%</span><span><i style="background:var(--good)"></i>36%+</span></div></div></section>
   <section><div class="stats"><div class="stat"><b>${a3?pct(m3,a3)+"%":"–"}</b><span>3PT spot drills · ${m3}/${a3}</span></div><div class="stat"><b>${aft?pct(mft,aft)+"%":"–"}</b><span>Free throws · ${mft}/${aft}</span></div><div class="stat"><b>${decisions}</b><span>Decision drills</span></div></div></section>
   ${(()=>{/* cards with data first; the ones still waiting for logs fold into one group at the bottom of this block */
-    const parts=[progClimb(),progConsistency(),progCond(),progMiss(),progCalls(),progLadder(),finCard(range==="30"?30:0),
+    const parts=[progShoot360(),progClimb(),progConsistency(),progCond(),progMiss(),progCalls(),progLadder(),finCard(range==="30"?30:0),
      `<section><div class="sechead"><h2>Trend</h2><div class="legend"><span><i style="background:var(--accent)"></i>3PT %</span><span><i style="background:var(--read)"></i>FT %</span></div></div>
    ${series.length>=2?`<div class="card">${spark(series)}</div>`:`<div class="empty">Log the 5-Spot 3s on two different days and your 3-point trend line shows up here.</div>`}</section>`].filter(Boolean);
     const empty=x=>x.includes('class="empty"')&&!/class="(card|stats|stat)[ "]/.test(x),full=parts.filter(x=>!empty(x)),wait=parts.filter(empty);
@@ -3678,8 +3694,8 @@ function viewProgress(){
 /* Session calendar: the last 16 weeks, shaded by drills done that day. Hidden until asked for, with no streak or
    run-length count, so it reads as a log and never as a chain to keep alive. */
 const HEAT_WEEKS=16;
-function heatDays(){const by={};for(const se of S.sessions){if(!se.items.length)continue;const b=by[se.d]||(by[se.d]={n:0,xp:0});b.n+=se.items.length;b.xp+=se.items.reduce((a,it)=>a+(it.xp||0),0)}return by}
-function heatCap(k,b){const d=new Date(k+"T12:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});return b?`${d} · ${b.n} drill${b.n>1?"s":""} · +${b.xp} XP`:`${d} · rest day`}
+function heatDays(){const by={};for(const se of S.sessions){if(!se.items.length)continue;const b=by[se.d]||(by[se.d]={n:0,xp:0});b.n+=se.items.length;b.xp+=se.items.reduce((a,it)=>a+(it.xp||0),0)}for(const se of (Array.isArray(S.s360)?S.s360:[])){const b=by[se.d]||(by[se.d]={n:0,xp:0});b.n++;b.s3=(b.s3||0)+1}return by}
+function heatCap(k,b){const d=new Date(k+"T12:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});if(!b)return `${d} · rest day`;const dr=b.n-(b.s3||0);return [d,dr?`${dr} drill${dr>1?"s":""} · +${b.xp} XP`:"",b.s3?"Shoot360":""].filter(Boolean).join(" · ")}
 function progHeat(){
   if(!S.settings.heat)return `<button class="linkbtn heatbtn" data-heat="1" aria-expanded="false">Show session calendar</button>`;
   const by=heatDays(),now=new Date(),dow=(now.getDay()+6)%7,start=new Date(now);start.setDate(now.getDate()-dow-(HEAT_WEEKS-1)*7);
@@ -7163,6 +7179,144 @@ route();
       err=>{clearTimeout(timer);syncNote="Sync is off right now. Progress is kept on this device.";renderPlate()});
   }catch(e){}
 })();
+
+/* ---------- Shoot360 sessions: a quick log with a mood check-in, and a weekly trend ----------
+   Built for a shooting-machine membership in a small shared gym: every shot is from the top of the key, at one of a
+   few distances on that line. Each session has a fixed core block (50 shots at your core distance) and a short
+   stretch block one step back, so the make % compares like with like. The mood check-in (1-5, how you felt coming
+   in) sits next to the numbers so a low week can be read as a low-mood week, not a lost shot. Off day: close form
+   shots, and the goal is showing up; off days count as sessions but stay out of the make % trend.
+   Data: S.s360 = [{id, d (date key), t, mood 1-5|0, off, preset, rows:[{k, m, a}]}]. S.settings.s360core = core distance. */
+const S3D=[{k:"close",n:"Close",sub:"in the paint, form shots"},{k:"ft",n:"Free throw line",sub:"top of the key"},
+  {k:"s1",n:"1 step back",sub:"a step behind the free throw line"},{k:"s2",n:"2 steps back",sub:"long 2, just inside the arc"},
+  {k:"three",n:"3-point line",sub:"top of the key"}];
+const S3K=Object.fromEntries(S3D.map((x,i)=>[x.k,Object.assign({i},x)]));
+const S3MOOD=["","Rough","Low","OK","Good","Great"];
+const S3_CORE_N=50,S3_STRETCH_N=20,S3_STEP_P=55,S3_STEP_MIN=20;
+const s3List=()=>Array.isArray(S.s360)?S.s360:(S.s360=[]);
+const s3Core=()=>S3K[S.settings.s360core]?S.settings.s360core:"ft";
+const s3Next=k=>{const x=S3K[k];return x&&S3D[x.i+1]?S3D[x.i+1].k:null};
+const s3Row=(se,k)=>(se.rows||[]).find(r=>r.k===k&&r.a>0);
+/* Step back when the last 2 regular sessions with 20+ shots at the core distance were both 55% or better. It never moves you forward on its own. */
+function s3Step(){const k=s3Core(),nx=s3Next(k),h=s3List().filter(se=>!se.off).map(se=>s3Row(se,k)).filter(r=>r&&r.a>=S3_STEP_MIN).slice(-2),ps=h.map(r=>pct(r.m,r.a));
+  return {k,nx,ps,ready:!!nx&&ps.length===2&&ps.every(p=>p>=S3_STEP_P)}}
+const s3Monday=d=>{const x=new Date(d+"T12:00");x.setDate(x.getDate()-(x.getDay()+6)%7);return dkey(x)};
+const s3Day=(d,o)=>new Date(d+"T12:00").toLocaleDateString(undefined,o||{month:"short",day:"numeric"});
+/* weekly numbers at one distance, last n weeks (oldest first): make % from regular sessions, average mood from every session */
+function s3Weeks(k,n=8){const out=[],start=new Date(s3Monday(today())+"T12:00");start.setDate(start.getDate()-7*(n-1));
+  for(let i=0;i<n;i++){const w=new Date(start);w.setDate(start.getDate()+7*i);out.push({w:dkey(w),m:0,a:0,ms:0,mn:0,n:0,off:0})}
+  const by=Object.fromEntries(out.map(x=>[x.w,x]));
+  for(const se of s3List()){const b=by[s3Monday(se.d)];if(!b)continue;b.n++;if(se.off)b.off++;if(se.mood){b.ms+=se.mood;b.mn++}
+    const r=!se.off&&s3Row(se,k);if(r){b.m+=r.m;b.a+=r.a}}
+  return out}
+/* make % at a distance on low-mood (1-2) vs good-mood (4-5) days, regular sessions only */
+function s3MoodSplit(k){const g={lo:[0,0,0],hi:[0,0,0]};for(const se of s3List()){if(se.off||!se.mood||se.mood===3)continue;const r=s3Row(se,k);if(!r)continue;const b=g[se.mood<=2?"lo":"hi"];b[0]+=r.m;b[1]+=r.a;b[2]++}
+  return g.lo[2]>=2&&g.hi[2]>=2?{lo:pct(g.lo[0],g.lo[1]),hi:pct(g.hi[0],g.hi[1]),nlo:g.lo[2],nhi:g.hi[2]}:null}
+function s3Plan(off){const k=s3Core(),nx=s3Next(k);
+  return off?`Off day: ${S3_CORE_N} or fewer close form shots, slow and easy. Showing up is the goal today, and you've done it.`
+    :`Core: ${S3_CORE_N} shots from the ${S3K[k].n.toLowerCase()}${nx?`. Stretch: ${S3_STRETCH_N} from ${S3K[nx].n.toLowerCase()}`:""}. Set the machine to one spot at the top of the key.`}
+
+/* ---- the log screen (full screen, big targets, numbers typed straight off the machine's screen) ---- */
+let S3=null;
+function s3Open(){if(S3)return;const el=document.createElement("div");el.className="ses s3";el.setAttribute("role","dialog");el.setAttribute("aria-label","Log a Shoot360 session");
+  document.body.appendChild(el);document.body.style.overflow="hidden";
+  const k=s3Core(),nx=s3Next(k),last=s3List()[s3List().length-1];
+  S3={el,mood:0,off:false,day:0,preset:(last&&last.preset)||"",rows:[{k,m:"",a:""},...(nx?[{k:nx,m:"",a:""}]:[])],err:""};
+  el.addEventListener("click",s3Click);el.addEventListener("input",s3Input);s3Draw()}
+function s3Close(){if(!S3)return;S3.el.remove();S3=null;if(!SES&&!document.querySelector(".covid")&&(!$("#sheet")||$("#sheet").hidden))document.body.style.overflow=""}
+{const back=window.sesBack;window.sesBack=function(){if(S3){s3Close();return true}return back?back():false}}
+function s3Draw(){if(!S3)return;const X=S3,used=new Set(X.rows.map(r=>r.k)),add=S3D.filter(x=>!used.has(x.k));
+  X.el.innerHTML=`<div class="ses-top"><button class="ses-back" data-s3="close" aria-label="Close">×</button><div class="ses-tt"><b>Shoot360 session</b><span>Top of the key · about 30 seconds to log</span></div></div>
+  <div class="ses-body">
+   <div><div class="ses-lab">How were you feeling coming in?</div>
+    <div class="s3mood" role="radiogroup" aria-label="Mood, 1 to 5">${[1,2,3,4,5].map(v=>`<button role="radio" data-s3="mood:${v}" aria-checked="${X.mood===v}"><b>${v}</b><small>${S3MOOD[v]}</small></button>`).join("")}</div></div>
+   ${X.mood&&X.mood<=2&&!X.off?`<div class="ses-ask"><span>Low days happen, especially with a lot going on. Off-day mode keeps it light: close form shots, and showing up is the whole goal. It won't count against your trend.</span><button class="ses-btn ok" data-s3="off">Make it an off day</button></div>`:""}
+   <button class="ses-opt" data-s3="off" aria-pressed="${X.off}"><span class="ses-ic">${X.off?"✓":"○"}</span><span><b>Off day</b><span>Close shots, no targets. Counts as a session, stays out of the make % trend.</span></span></button>
+   <p class="ses-sub">${esc(s3Plan(X.off))}</p>
+   <div><div class="ses-lab">Makes / shots</div>
+    <div class="s3rows">${X.rows.map((r,i)=>`<div class="s3row"><span class="s3d"><b>${esc(S3K[r.k].n)}</b><small>${esc(S3K[r.k].sub)}</small></span>
+     <input class="ses-in" inputmode="numeric" pattern="[0-9]*" data-s3in="m:${i}" value="${esc(r.m)}" aria-label="${esc(S3K[r.k].n)} makes" placeholder="Made">
+     <span aria-hidden="true">/</span>
+     <input class="ses-in" inputmode="numeric" pattern="[0-9]*" data-s3in="a:${i}" value="${esc(r.a)}" aria-label="${esc(S3K[r.k].n)} shots" placeholder="Shots">
+     <button class="s3x" data-s3="rm:${i}" aria-label="Remove ${esc(S3K[r.k].n)}">×</button></div>`).join("")}</div>
+    ${add.length?`<div class="ses-chips" style="margin-top:8px">${add.map(x=>`<button class="ses-chip" data-s3="add:${x.k}">+ ${esc(x.n)}</button>`).join("")}</div>`:""}
+    <p class="ses-sub" style="margin-top:6px">Leave a row empty to skip it. On an off day you can save with no numbers at all.</p></div>
+   <div><div class="ses-lab">Machine preset (optional)</div><input class="ses-in" data-s3in="preset" value="${esc(X.preset)}" placeholder="e.g. single spot, top of key" autocomplete="off"></div>
+   <div><div class="ses-lab">When</div><div class="ses-chips">${["Today","Yesterday"].map((t,i)=>`<button class="ses-chip" data-s3="day:${i}" aria-pressed="${X.day===i}">${t}</button>`).join("")}</div></div>
+  </div>
+  <div class="ses-dock">${X.err?`<p class="ses-sub" role="alert" style="color:#F7A06A">${esc(X.err)}</p>`:""}<button class="ses-btn go wide" data-s3="save">Save session</button></div>`}
+function s3Input(e){const t=e.target;if(!S3||!t.dataset.s3in)return;const [f,i]=t.dataset.s3in.split(":");
+  if(f==="preset")S3.preset=t.value.slice(0,60);else S3.rows[+i][f]=t.value.replace(/\D/g,"").slice(0,4);if(S3.err){S3.err="";const p=S3.el.querySelector('.ses-dock [role="alert"]');if(p)p.remove()}}
+function s3Click(e){const b=e.target.closest("[data-s3]");if(!b||!S3)return;const [k,v]=b.dataset.s3.split(":"),X=S3,y=X.el.querySelector(".ses-body")?.scrollTop||0;
+  if(k==="close")return s3Close();
+  if(k==="mood")X.mood=+v;
+  else if(k==="off"){X.off=!X.off;const blank=X.rows.every(r=>!r.m&&!r.a);if(X.off&&blank)X.rows=[{k:"close",m:"",a:""}];else if(!X.off&&blank){const c=s3Core(),nx=s3Next(c);X.rows=[{k:c,m:"",a:""},...(nx?[{k:nx,m:"",a:""}]:[])]}}
+  else if(k==="add")X.rows.push({k:v,m:"",a:""});
+  else if(k==="rm")X.rows.splice(+v,1);
+  else if(k==="day")X.day=+v;
+  else if(k==="save")return s3Save();
+  s3Draw();const body=X.el.querySelector(".ses-body");if(body)body.scrollTop=y;
+  if(k==="add"){const ins=X.el.querySelectorAll(`[data-s3in="m:${X.rows.length-1}"]`);if(ins[0])ins[0].focus()}}
+function s3Save(){const X=S3,rows=[];
+  for(const r of X.rows){if(r.m===""&&r.a==="")continue;const m=+r.m||0,a=+r.a||0;
+    if(a<=0){X.err=`Add the number of shots for ${S3K[r.k].n.toLowerCase()}, or clear its makes.`;return s3Draw()}
+    if(m>a){X.err=`${S3K[r.k].n}: makes can't be more than shots.`;return s3Draw()}rows.push({k:r.k,m,a})}
+  if(!rows.length&&!X.off&&!X.mood){X.err="Add your makes and shots, or turn on Off day to log that you showed up.";return s3Draw()}
+  const dt=new Date();dt.setDate(dt.getDate()-X.day);const before=s3Step().ready;
+  const se={id:"s3_"+Date.now().toString(36),d:dkey(dt),t:Date.now(),mood:X.mood||0,off:!!X.off,preset:X.preset.trim(),rows};
+  s3List().push(se);s3List().sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.t-b.t);persist();s3Close();
+  const st=s3Step(),core=s3Row(se,st.k);
+  const msg=se.off?"You showed up, and that's the work today. Off days keep the habit alive."
+    :st.ready&&!before?`Two sessions at ${S3_STEP_P}%+ from the ${S3K[st.k].n.toLowerCase()}. You're ready to make ${S3K[st.nx].n.toLowerCase()} your core: Progress › Shoot360.`
+    :core?`${pct(core.m,core.a)}% from the ${S3K[st.k].n.toLowerCase()} (${core.m}/${core.a}).${se.mood&&se.mood<=2?" Shooting on a rough day still builds the habit. Judge the trend over 3 to 4 weeks, not today.":" One session is a data point. The 3 to 4 week trend is the real read."}`
+    :se.mood&&se.mood<=2?"Logged. Getting to the gym on a rough day counts.":"Logged.";
+  toastU("Session logged",msg,()=>{const i=s3List().findIndex(x=>x.id===se.id);if(i>=0){s3List().splice(i,1);persist();render()}});render()}
+
+/* ---- Progress › Shoot360 ---- */
+function s3Chart(k){const ws=s3Weeks(k),mx=100,W=320,H=150,pl=30,pr=6,pt=12,pb=46,cw=(W-pl-pr)/ws.length,bw=Math.min(22,cw-8);
+  const y=v=>pt+(H-pt-pb)*(1-v/mx),base=y(0);
+  const grid=[0,50,100].map(v=>`<line class="grid" x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}"/><text x="${pl-5}" y="${y(v)+4}" text-anchor="end">${v}%</text>`).join("");
+  const goal=`<line class="s3goal" x1="${pl}" x2="${W-pr}" y1="${y(S3_STEP_P)}" y2="${y(S3_STEP_P)}"/>`;
+  const cols=ws.map((w,i)=>{const cx=pl+cw*i+cw/2,p=w.a?pct(w.m,w.a):null,mood=w.mn?Math.round(10*w.ms/w.mn)/10:null,h=p!=null?Math.max(2,base-y(p)):0;
+    const lab=`Week of ${s3Day(w.w)}: ${p!=null?`${p}% (${w.m}/${w.a})`:"no shots logged here"}${mood!=null?`, mood ${mood} of 5`:""}${w.n?`, ${w.n} session${w.n>1?"s":""}${w.off?` (${w.off} off day${w.off>1?"s":""})`:""}`:""}`;
+    const bar=p!=null?`<path class="s3bar${w.a<S3_STEP_MIN?" thin":""}" d="M${cx-bw/2} ${base}V${base-h+4}q0 -4 4 -4h${bw-8}q4 0 4 4V${base}Z"/>${i===ws.length-1||p===Math.max(...ws.filter(x=>x.a).map(x=>pct(x.m,x.a)))?`<text x="${cx}" y="${base-h-4}" text-anchor="middle" class="s3v">${p}%</text>`:""}`:"";
+    const md=mood!=null?`<circle class="s3m" cx="${cx}" cy="${H-30}" r="${5+mood*1.4}" style="opacity:${.25+mood*.15}"/><text x="${cx}" y="${H-26.5}" text-anchor="middle" class="s3mt">${Math.round(mood)}</text>`:w.n?`<text x="${cx}" y="${H-26.5}" text-anchor="middle">–</text>`:"";
+    return `<g class="s3col" data-s3w="${esc(lab)}" tabindex="0" role="img" aria-label="${esc(lab)}"><rect x="${cx-cw/2}" y="0" width="${cw}" height="${H}" fill="transparent"/>${bar}${md}${w.off?`<text x="${cx}" y="${H-12}" text-anchor="middle" class="s3off">${w.off} off</text>`:""}</g>`}).join("");
+  return `<svg class="spark s3chart" viewBox="0 0 ${W} ${H+8}" role="group" aria-label="Weekly make % at ${esc(S3K[k].n)}, with average mood">${grid}${goal}${cols}
+   <text x="${pl-5}" y="${H-26.5}" text-anchor="end">Mood</text><text x="${pl}" y="${H+6}">${s3Day(ws[0].w)}</text><text x="${W-pr}" y="${H+6}" text-anchor="end">This week</text></svg>`}
+function progShoot360(){const L=s3List(),btn=`<button class="btn pri" data-s3open="1">Log a Shoot360 session<small style="display:block;font-family:var(--body);font-size:13px;text-transform:none;font-weight:600">Mood, makes and shots · 30 seconds</small></button>`;
+  if(!L.length)return `<section><div class="sechead"><h2>Shoot360</h2></div><div class="empty">Log each Shoot360 session: how you felt coming in (1 to 5) and your makes and shots from the top of the key. After a few weeks this shows your make % by week with your mood next to it, so a dip on a rough week reads as a rough week, not a lost shot.</div>${btn}</section>`;
+  const st=s3Step(),k=S3K[state.s3k]?state.s3k:st.k,ws=s3Weeks(k),cut=new Date();cut.setDate(cut.getDate()-28);const ck=dkey(cut),last4=L.filter(se=>se.d>=ck),off4=last4.filter(se=>se.off).length;
+  const sum=a=>a.reduce((o,w)=>[o[0]+w.m,o[1]+w.a],[0,0]),r3=sum(ws.slice(-3)),p3=sum(ws.slice(-6,-3)),ms=s3MoodSplit(k);
+  const dists=S3D.filter(x=>x.k===st.k||L.some(se=>!se.off&&s3Row(se,x.k)));
+  const trend=r3[1]>=S3_STEP_MIN&&p3[1]>=S3_STEP_MIN?(()=>{const a=pct(...r3),b=pct(...p3),d=a-b;return `Last 3 weeks: <b>${a}%</b> from the ${esc(S3K[k].n.toLowerCase())}, ${d>0?`up ${d} points on`:d<0?`${-d} points under`:"level with"} the 3 weeks before (${b}%).${d<0?" Weeks like this happen. Keep the core block the same and look again in a couple of weeks.":""}`})()
+    :r3[1]?`Last 3 weeks: <b>${pct(...r3)}%</b> from the ${esc(S3K[k].n.toLowerCase())} (${r3[0]}/${r3[1]}). A comparison with the 3 weeks before shows up once there are ${S3_STEP_MIN}+ shots in each.`:"";
+  const mood=ms?`On low-mood days (1 or 2) you've shot <b>${ms.lo}%</b> here; on good days (4 or 5), <b>${ms.hi}%</b>. ${ms.lo<ms.hi-3?"So a dip on a rough day is mostly the day, not your shot.":"Your shot is holding up even on rough days."}`:"Rate your mood each session. After 2 low and 2 good days this compares them.";
+  const stepTxt=st.nx?st.ready?`<b>Ready to step back.</b> Your last 2 sessions from the ${esc(S3K[st.k].n.toLowerCase())} were ${st.ps.join("% and ")}%. Make ${esc(S3K[st.nx].n.toLowerCase())} your core when you feel ready; nothing changes until you do.`
+     :`Step back when 2 sessions in a row hit ${S3_STEP_P}%+ from the ${esc(S3K[st.k].n.toLowerCase())} (${S3_STEP_MIN}+ shots each).${st.ps.length?` Last ${st.ps.length===2?"two":"one"}: ${st.ps.join("%, ")}%.`:""} The stretch block one step back gets you ready for it.`
+    :`You're at the 3-point line. Keep the core block there and watch the trend.`;
+  const recent=L.slice(-6).reverse();
+  return `<section><div class="sechead"><h2>Shoot360</h2><span class="muted small">${last4.length} session${last4.length===1?"":"s"} in 4 weeks${off4?` · ${off4} off day${off4>1?"s":""}`:""}</span></div>
+   <div class="card"><div class="label">Your plan · top of the key</div><p style="margin:4px 0 0">${esc(s3Plan(false))}</p><p class="small" style="margin:8px 0 0">${stepTxt}</p>
+    <div class="chips" role="group" aria-label="Core distance" style="margin-top:8px">${S3D.filter(x=>x.k!=="close").map(x=>`<button class="chip" data-s3core="${x.k}" aria-pressed="${x.k===st.k}">${esc(x.n)}</button>`).join("")}</div>
+    ${st.ready?`<button class="btn" data-s3core="${st.nx}" style="margin-top:8px">Make ${esc(S3K[st.nx].n.toLowerCase())} my core</button>`:""}</div>
+   <div class="card">${dists.length>1?`<div class="chips" role="group" aria-label="Distance shown" style="margin-bottom:6px">${dists.map(x=>`<button class="chip" data-s3k="${x.k}" aria-pressed="${x.k===k}">${esc(x.n)}</button>`).join("")}</div>`:""}
+    <div class="label">Make % by week · ${esc(S3K[k].n)}</div>${s3Chart(k)}
+    <p class="small muted s3cap" id="s3Cap" style="margin:2px 0 0">Bars are make % (off days left out); faded bars have under ${S3_STEP_MIN} shots. The dashed line is ${S3_STEP_P}%, where you step back. The circle under each week is your average mood, bigger for better days. Tap a week for its numbers.</p>
+    ${trend?`<p class="small" style="margin:8px 0 0">${trend}</p>`:""}<p class="small" style="margin:6px 0 0">${mood}</p></div>
+   ${btn}
+   <div class="card hist">${recent.map(se=>`<div><span>${s3Day(se.d,{weekday:"short",month:"short",day:"numeric"})}${se.off?' <span class="tag nx">Off day</span>':""}<small class="muted" style="display:block">${se.mood?`Mood ${se.mood} · ${S3MOOD[se.mood]}`:"No mood"}${se.rows.length?" · "+se.rows.map(r=>`${esc(S3K[r.k].n)} ${r.m}/${r.a}`).join(", "):""}</small></span><button class="linkbtn" data-s3del="${se.id}" aria-label="Delete the ${s3Day(se.d)} session">Delete</button></div>`).join("")}</div>
+   <p class="muted small" style="margin:0">Judge progress by the 3 to 4 week trend, not one session. Make % moves with sleep, stress and mood, and that's normal.</p></section>`}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-s3open],[data-s3core],[data-s3k],[data-s3del],[data-s3w]");if(!t)return;
+  if(t.dataset.s3open)return s3Open();
+  if(t.dataset.s3w){const c=$("#s3Cap");if(c)c.textContent=t.dataset.s3w;return}
+  const y=window.scrollY;
+  if(t.dataset.s3core){S.settings.s360core=t.dataset.s3core;state.s3k=null;persist();toast("Core distance set",`${S3K[t.dataset.s3core].n}: ${S3_CORE_N} shots there each session.`)}
+  else if(t.dataset.s3k)state.s3k=t.dataset.s3k;
+  else if(t.dataset.s3del){const i=s3List().findIndex(x=>x.id===t.dataset.s3del);if(i<0)return;const [gone]=s3List().splice(i,1);persist();
+    toastU("Session deleted",s3Day(gone.d),()=>{s3List().push(gone);s3List().sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.t-b.t);persist();render()})}
+  render();window.scrollTo(0,y)});
+document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.dataset&&e.target.dataset.s3w){e.preventDefault();e.target.dispatchEvent(new MouseEvent("click",{bubbles:true}))}});
 
 /* ---- native-web/native.js (added by tools/import_prototype.mjs) ---- */
 /* App-only additions to the Hoops Ladder page. In a normal browser it does nothing.
