@@ -1473,3 +1473,28 @@ clips from Nov 14-15 (3 sessions) went through five passes, with frames checked 
 The Move Check Recorder (`site/move-check.html`) has the same fallback: a *Close quarters* box on the start screen, and
 a *Close quarters* button plus a spoken offer during the voice line-up after 25 s of feet cut off. `frameAdvice(lm,
 close)` then wants your head in and the top of your thighs, and each clip's labels say `framing: "close"` or `"full"`.
+
+## Step 35. Shoot360 sessions with a mood check-in
+
+A shooting-machine membership gives you a lot of shots, but make % swings with sleep, stress and mood. One bad week
+can feel like the shot is gone. The Shoot360 log puts the mood next to the numbers so you can see the difference.
+
+**Logging** (*Today › At Shoot360? › Log a session*, or *Progress › Shoot360*). One full-screen page with big targets:
+
+- **Mood 1 to 5**: how you felt coming in. Picking 1 or 2 offers **off-day mode**.
+- **Off day**: close form shots, no targets. It counts as a session (and a day on the session calendar), but it stays
+  out of the make % trend, so a light day never drags the line down.
+- **Makes / shots** per distance, typed off the machine's screen. All distances sit on one line through the top of the
+  key (Close, Free throw line, 1 step back, 2 steps back, 3-point line), because a small shared gym has no room for
+  wing-to-wing presets. The core and stretch rows are filled in; add or remove others.
+- **Machine preset** (optional, remembered) and **Today / Yesterday**.
+
+**The plan.** Every session has a fixed core block (50 shots at your core distance, the free throw line to start) and
+a stretch block (20 shots one step back). The same core block each time makes the % comparable. When 2 regular
+sessions in a row hit 55%+ at the core distance (20+ shots each), Progress says you're ready to step back. It never
+moves you on its own, and never moves you forward.
+
+**Progress › Shoot360** shows make % by week for the last 8 weeks at one distance (bars), with the week's average
+mood under each bar on its own row (one axis for %, mood is a separate row, never a second y-scale). Under the chart:
+the last 3 weeks against the 3 before, and make % on low-mood days (1-2) against good days (4-5) once there are 2 of
+each. Data lives in `S.s360` (`{id, d, t, mood, off, preset, rows:[{k, m, a}]}`), synced with the rest of your progress.
