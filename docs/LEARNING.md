@@ -1498,3 +1498,24 @@ moves you on its own, and never moves you forward.
 mood under each bar on its own row (one axis for %, mood is a separate row, never a second y-scale). Under the chart:
 the last 3 weeks against the 3 before, and make % on low-mood days (1-2) against good days (4-5) once there are 2 of
 each. Data lives in `S.s360` (`{id, d, t, mood, off, preset, rows:[{k, m, a}]}`), synced with the rest of your progress.
+
+## Step 36. Knee care: a warm-up and a sore-knee routine
+
+Two timed routines in *Drills › Conditioning › Knee care*, built like the other warm-ups: a `phases` list for the timer
+and an `mv` list that picks one animation per phase from the shared move table `M` (`null` for a rest).
+
+- **Knee Care Warm-Up** (`b_knee`, 8 min, `rt:"warm"`, so you can make it your everyday warm-up): jog, leg swings,
+  glute bridges, side steps in a shallow squat, a wall sit, squats, step-downs, lunges, balance, soft landings and
+  build-up runs. It follows injury-prevention warm-ups such as FIFA 11+ (fewer injuries in a basketball trial) and the
+  patellofemoral pain guideline's advice to combine hip and knee strength.
+- **Sore Knee Routine** (`b_kneerehab`, 11 min, no `rt`): walk, quad sets, straight leg raises, bridges, side steps,
+  three wall-sit holds, calf raises, step-downs and three stretches. No running or jumping. Its tips carry a pain rule
+  (up to 3/10 is fine if it settles by the next morning) and when to see a professional instead.
+
+**Sore knees on Today.** *How's the body today?* now has four chips in a 2 × 2 grid. *Sore knees* (`body:"knees"`)
+works like *Legs heavy* (no Tired 3s, jump or contact drills, no hard conditioning), and also swaps the warm-up for the
+Knee Care Warm-Up and the cool-down for the Sore Knee Routine.
+
+**New moves** in `M`: `quadset` (with a towel drawn under the knee), `slr`, `latwalk` (a band drawn between the knees)
+and `stepdown` (a step drawn under the standing foot). `anim()` gained an `o.pre(t, q)` hook to draw props under the
+figure, and `o.arrow` now also gets the solved pose `q`.
